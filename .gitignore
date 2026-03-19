@@ -1,0 +1,32 @@
+# Retro Games Pack — .gitignore
+# Build artifacts and temporary files
+
+# PyInstaller output
+/dist/
+/build/
+*.spec.bak
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Runtime user data (do not commit personal hi-scores)
+.retro_games/
+
+# IPC temp files
+ipc/
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
