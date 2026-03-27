@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>◈ Retro Games Pack v4.0 — polsoft.ITS™</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Share+Tech+Mono&display=swap');
+
+/* ═══════════════════════════════════════════════
+   ZMIENNE CSS — PALETA RETRO CRT
+═══════════════════════════════════════════════ */
+:root {
+  --bg:           #050a0e;
+  --bg2:          #0a1520;
+  --crt-green:    #00ff88;
+  --crt-cyan:     #00e5ff;
+  --crt-amber:    #ffb300;
+  --crt-red:      #ff3d5a;
+  --crt-purple:   #c364ff;
+  --crt-dim:      #1a3040;
+  --text:         #c8e6f0;
+  --text-dim:     #4a7080;
+  --border:       #1e3a4a;
+  --glow-green:   0 0 8px #00ff88, 0 0 20px #00ff8855;
+  --glow-cyan:    0 0 8px #00e5ff, 0 0 20px #00e5ff55;
+  --glow-amber:   0 0 8px #ffb300, 0 0 20px #ffb30055;
+  --glow-purple:  0 0 8px #c364ff, 0 0 20px #c364ff55;
+  --scan-line-h:  2px;
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ═══════════════════════════════════════════════
+   EFEKT CRT SKANLINII — GLOBALNY
+═══════════════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent calc(var(--scan-line-h) * 2),
+    rgba(0,0,0,0.12) calc(var(--scan-line-h) * 2),
+    rgba(0,0,0,0.12) calc(var(--scan-line-h) * 3)
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.7) 100%);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* ═══════════════════════════════════════════════
+   ANIMACJE
+═══════════════════════════════════════════════ */
+@keyframes flicker {
+  0%, 97%, 100% { opacity: 1; }
+  98%            { opacity: 0.7; }
+  99%            { opacity: 0.95; }
+}
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes scanMove {
+  0%   { top: -100px; }
+  100% { top: 110%; }
+}
+@keyframes glitchShift {
+  0%, 90%, 100% { transform: translate(0); clip-path: none; }
+  92% { transform: translate(-4px, 1px); clip-path: polygon(0 20%, 100% 20%, 100% 40%, 0 40%); }
+  94% { transform: translate(4px, -1px); clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%); }
+  96% { transform: translate(-2px, 0); clip-path: none; }
+}
+@keyframes pixelIn {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); filter: blur(4px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33%       { transform: translateY(-8px) rotate(1deg); }
+  66%       { transform: translateY(-4px) rotate(-1deg); }
+}
+@keyframes scrollPixels {
+  0%   { background-position: 0 0; }
+  100% { background-position: 64px 64px; }
+}
+@keyframes hueRotate {
+  0%   { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+@keyframes marquee {
+  0%   { transform: translateX(100vw); }
+  100% { transform: translateX(-100%); }
+}
+@keyframes powerOn {
+  0%   { transform: scaleY(0.002) scaleX(1); filter: brightness(20); }
+  30%  { transform: scaleY(0.06) scaleX(1); filter: brightness(5); }
+  70%  { transform: scaleY(1) scaleX(1); filter: brightness(1.5); }
+  100% { transform: scaleY(1) scaleX(1); filter: brightness(1); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-border {
+  0%, 100% { border-color: var(--crt-green); box-shadow: var(--glow-green); }
+  50%       { border-color: var(--crt-cyan);  box-shadow: var(--glow-cyan); }
+}
+@keyframes typing {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.2; transform: scale(1); }
+  50%       { opacity: 1;   transform: scale(1.4); }
+}
+
+/* ═══════════════════════════════════════════════
+   POWER-ON OVERLAY
+═══════════════════════════════════════════════ */
+#powerOn {
+  position: fixed; inset: 0; background: #fff; z-index: 99999;
+  animation: powerOn 1.2s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════
+   SCANNING LINE
+═══════════════════════════════════════════════ */
+.scan-line {
+  position: fixed;
+  width: 100%; height: 100px;
+  background: linear-gradient(transparent, rgba(0,255,136,0.04), transparent);
+  animation: scanMove 6s linear infinite;
+  pointer-events: none;
+  z-index: 9997;
+}
+
+/* ═══════════════════════════════════════════════
+   PIXEL GRID BG
+═══════════════════════════════════════════════ */
+.pixel-bg {
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,136,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,136,0.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: scrollPixels 8s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   TICKER TAPE
+═══════════════════════════════════════════════ */
+.ticker {
+  position: fixed; top: 0; left: 0; width: 100%; z-index: 200;
+  background: var(--crt-green);
+  color: #000;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 6px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: slideDown 0.5s 1.2s both;
+}
+.ticker-inner {
+  display: inline-block;
+  animation: marquee 30s linear infinite;
+}
+
+/* ═══════════════════════════════════════════════
+   NAWIGACJA
+═══════════════════════════════════════════════ */
+nav {
+  position: fixed; top: 28px; left: 0; width: 100%; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 40px;
+  background: rgba(5,10,14,0.92);
+  border-bottom: 1px solid var(--crt-green);
+  box-shadow: 0 0 30px rgba(0,255,136,0.1);
+  backdrop-filter: blur(8px);
+  animation: slideDown 0.6s 1.4s both;
+}
+.nav-logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  color: var(--crt-green);
+  text-shadow: var(--glow-green);
+  animation: flicker 5s infinite;
+  letter-spacing: 2px;
+}
+.nav-logo span { color: var(--crt-amber); }
+.nav-links { display: flex; gap: 24px; }
+.nav-links a {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: color 0.2s, text-shadow 0.2s;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+}
+.nav-links a:hover {
+  color: var(--crt-cyan);
+  text-shadow: var(--glow-cyan);
+  border-color: var(--crt-cyan);
+}
+
+/* ═══════════════════════════════════════════════
+   GŁÓWNY WRAPPER
+═══════════════════════════════════════════════ */
+main {
+  position: relative; z-index: 1;
+  padding-top: 100px;
+}
+
+/* ═══════════════════════════════════════════════
+   HERO SECTION
+═══════════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 60px 20px;
+  position: relative;
+  animation: pixelIn 0.8s 1.6s both;
+}
+
+.hero-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--crt-amber);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  border: 1px solid var(--crt-amber);
+  padding: 4px 16px;
+  margin-bottom: 30px;
+  text-shadow: var(--glow-amber);
+  box-shadow: var(--glow-amber);
+}
+
+.hero-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(24px, 5vw, 52px);
+  line-height: 1.4;
+  color: var(--crt-green);
+  text-shadow: var(--glow-green);
+  animation: glitchShift 8s infinite, flicker 4s 2s infinite;
+  margin-bottom: 8px;
+}
+
+.hero-title-v {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(12px, 2.5vw, 22px);
+  color: var(--crt-amber);
+  text-shadow: var(--glow-amber);
+  letter-spacing: 6px;
+  margin-bottom: 32px;
+}
+
+.hero-sub {
+  font-family: 'VT323', monospace;
+  font-size: clamp(20px, 3vw, 32px);
+  color: var(--crt-cyan);
+  letter-spacing: 3px;
+  margin-bottom: 50px;
+  line-height: 1.6;
+}
+
+.hero-cursor {
+  display: inline-block;
+  width: 14px; height: 22px;
+  background: var(--crt-cyan);
+  vertical-align: bottom;
+  animation: blink 1s infinite;
+  margin-left: 4px;
+}
+
+/* PIXELOWY JOYSTICK / LOGO DEKORACJA */
+.hero-art {
+  margin: 0 auto 40px;
+  font-family: 'VT323', monospace;
+  font-size: 13px;
+  color: var(--crt-green);
+  line-height: 1.35;
+  text-shadow: 0 0 6px #00ff88;
+  animation: float 4s ease-in-out infinite;
+  letter-spacing: 1px;
+}
+
+.cta-row {
+  display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+  margin-top: 10px;
+}
+.btn-pixel {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  padding: 14px 28px;
+  border: 2px solid;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.btn-pixel::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.btn-pixel:hover::before { opacity: 0.1; }
+.btn-pixel:active { transform: scale(0.97); }
+
+.btn-green {
+  color: var(--crt-green);
+  border-color: var(--crt-green);
+  text-shadow: var(--glow-green);
+  box-shadow: var(--glow-green), inset 0 0 0 0 var(--crt-green);
+}
+.btn-green:hover {
+  box-shadow: 0 0 20px #00ff88, 0 0 40px #00ff8855, inset 0 0 20px rgba(0,255,136,0.1);
+}
+.btn-amber {
+  color: var(--crt-amber);
+  border-color: var(--crt-amber);
+  text-shadow: var(--glow-amber);
+  box-shadow: var(--glow-amber);
+}
+.btn-amber:hover {
+  box-shadow: 0 0 20px #ffb300, 0 0 40px #ffb30055, inset 0 0 20px rgba(255,179,0,0.1);
+}
+
+/* ═══════════════════════════════════════════════
+   SEKCJA STATYSTYK
+═══════════════════════════════════════════════ */
+.stats-bar {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  margin: 0;
+}
+.stat-item {
+  flex: 1; min-width: 160px;
+  text-align: center;
+  padding: 28px 20px;
+  border-right: 1px solid var(--border);
+  position: relative;
+  animation: pixelIn 0.5s both;
+}
+.stat-item:last-child { border-right: none; }
+.stat-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 28px;
+  color: var(--crt-green);
+  text-shadow: var(--glow-green);
+  display: block;
+  margin-bottom: 8px;
+}
+.stat-label {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* ═══════════════════════════════════════════════
+   SEKCJA GIER
+═══════════════════════════════════════════════ */
+section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 80px 30px;
+}
+
+.section-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 50px;
+}
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--crt-green), transparent);
+}
+.section-line.right {
+  background: linear-gradient(90deg, transparent, var(--crt-green));
+}
+.section-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(12px, 2vw, 16px);
+  color: var(--crt-green);
+  text-shadow: var(--glow-green);
+  white-space: nowrap;
+  letter-spacing: 3px;
+}
+
+/* KARTA GRY */
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+}
+.game-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 20px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+  animation: pixelIn 0.4s both;
+}
+.game-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent, var(--crt-green));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+.game-card:hover::before { transform: scaleX(1); }
+.game-card:hover {
+  border-color: var(--accent, var(--crt-green));
+  background: rgba(0,255,136,0.04);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+.game-icon {
+  font-size: 36px;
+  display: block;
+  margin-bottom: 12px;
+  animation: float 3s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.game-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--accent, var(--crt-green));
+  text-shadow: 0 0 6px var(--accent, #00ff88);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+.game-keys {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.game-num {
+  position: absolute; top: 10px; right: 12px;
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  color: var(--border);
+}
+
+/* ═══════════════════════════════════════════════
+   SEKCJA STEROWANIA
+═══════════════════════════════════════════════ */
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.ctrl-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 24px;
+  animation: pixelIn 0.5s both;
+}
+.ctrl-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--crt-amber);
+  text-shadow: var(--glow-amber);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.ctrl-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(30,58,74,0.5);
+}
+.ctrl-row:last-child { border-bottom: none; }
+.ctrl-key {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--crt-cyan);
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.3);
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+.ctrl-desc {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: var(--text);
+}
+
+/* ═══════════════════════════════════════════════
+   SEKCJA WYMAGANIA
+═══════════════════════════════════════════════ */
+.req-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  padding: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.req-col-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: var(--crt-purple);
+  text-shadow: var(--glow-purple);
+  margin-bottom: 14px;
+  letter-spacing: 2px;
+}
+.req-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin-bottom: 10px;
+}
+.req-dot {
+  width: 6px; height: 6px;
+  background: var(--crt-green);
+  box-shadow: var(--glow-green);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.req-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+/* BLOK KODU — INSTALACJA */
+.install-box {
+  background: #020708;
+  border: 1px solid var(--crt-green);
+  box-shadow: var(--glow-green);
+  padding: 24px 28px;
+  margin-top: 30px;
+  position: relative;
+  animation: pulse-border 4s infinite;
+}
+.install-label {
+  position: absolute; top: -9px; left: 20px;
+  background: #020708;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--crt-green);
+  padding: 0 8px;
+  letter-spacing: 2px;
+}
+.install-line {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: var(--crt-green);
+  line-height: 2;
+  display: block;
+}
+.install-line .prompt { color: var(--crt-amber); }
+.install-line .cmd    { color: var(--text); }
+.install-line .arg    { color: var(--crt-cyan); }
+.install-line .comment { color: var(--text-dim); }
+
+/* ═══════════════════════════════════════════════
+   SEKCJA O AUTORZE
+═══════════════════════════════════════════════ */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 40px;
+  align-items: start;
+}
+@media (max-width: 700px) {
+  .about-grid { grid-template-columns: 1fr; }
+}
+.about-avatar {
+  font-family: 'VT323', monospace;
+  font-size: 12px;
+  color: var(--crt-green);
+  line-height: 1.35;
+  text-align: center;
+  text-shadow: 0 0 6px #00ff88;
+  animation: float 5s ease-in-out infinite;
+  padding: 20px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+}
+.about-info { display: flex; flex-direction: column; gap: 14px; }
+.about-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+}
+.about-row:last-child { border-bottom: none; }
+.about-key {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.about-val {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: var(--crt-cyan);
+}
+.about-val a {
+  color: var(--crt-cyan);
+  text-decoration: none;
+  text-shadow: var(--glow-cyan);
+}
+.about-val a:hover { text-decoration: underline; }
+
+/* ═══════════════════════════════════════════════
+   HI-SCORE TABLE — DEKORACYJNA
+═══════════════════════════════════════════════ */
+.hiscore-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.hiscore-header {
+  background: var(--crt-green);
+  color: #000;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  padding: 12px 20px;
+  display: flex; justify-content: space-between;
+  letter-spacing: 2px;
+}
+.hiscore-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(30,58,74,0.4);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  transition: background 0.15s;
+}
+.hiscore-row:hover { background: rgba(0,255,136,0.04); }
+.hiscore-row:last-child { border-bottom: none; }
+.hs-rank {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  width: 28px;
+  text-align: center;
+}
+.hs-rank.gold   { color: #ffd700; text-shadow: 0 0 8px #ffd700; }
+.hs-rank.silver { color: #c0c0c0; text-shadow: 0 0 8px #c0c0c0; }
+.hs-rank.bronze { color: #cd7f32; text-shadow: 0 0 8px #cd7f32; }
+.hs-rank.rest   { color: var(--text-dim); }
+.hs-name { flex: 1; color: var(--text); }
+.hs-game { flex: 1; color: var(--text-dim); font-size: 11px; }
+.hs-score { color: var(--crt-green); font-weight: bold; text-align: right; }
+
+/* ═══════════════════════════════════════════════
+   FEATURES — IKONY
+═══════════════════════════════════════════════ */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.feat-card {
+  border: 1px solid var(--border);
+  padding: 24px;
+  background: var(--bg2);
+  position: relative;
+  overflow: hidden;
+  animation: pixelIn 0.4s both;
+}
+.feat-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--crt-purple), var(--crt-cyan));
+}
+.feat-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+.feat-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--crt-purple);
+  text-shadow: var(--glow-purple);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.feat-desc {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════ */
+footer {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 40px 20px;
+  position: relative;
+}
+.footer-logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  color: var(--crt-green);
+  text-shadow: var(--glow-green);
+  margin-bottom: 16px;
+  animation: flicker 6s infinite;
+}
+.footer-copy {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+.footer-tagline {
+  font-family: 'VT323', monospace;
+  font-size: 20px;
+  color: var(--crt-amber);
+  margin-top: 12px;
+  text-shadow: var(--glow-amber);
+}
+
+/* ═══════════════════════════════════════════════
+   SCROLL ANIMACJE
+═══════════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  nav { padding: 10px 16px; }
+  .nav-links { gap: 12px; }
+  .nav-links a { font-size: 10px; }
+  section { padding: 50px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- POWER ON FLASH -->
+<div id="powerOn"></div>
+
+<!-- SKANADOWUJĄCA LINIA -->
+<div class="scan-line"></div>
+
+<!-- TŁO PIKSELI -->
+<div class="pixel-bg"></div>
+
+<!-- TICKER TAPE -->
+<div class="ticker">
+  <span class="ticker-inner">
+    &nbsp;&nbsp;◈&nbsp; RETRO GAMES PACK v4.0 &nbsp;▸&nbsp; 17 KLASYCZNYCH GIER &nbsp;◈&nbsp;
+    SNAKE &nbsp;▸&nbsp; TETRIS &nbsp;▸&nbsp; PONG &nbsp;▸&nbsp; SAPER &nbsp;▸&nbsp; BREAKOUT &nbsp;▸&nbsp;
+    2048 &nbsp;▸&nbsp; SPACE INVADERS &nbsp;▸&nbsp; FROGGER &nbsp;▸&nbsp; FLAPPY BIRD &nbsp;▸&nbsp;
+    SIMON SAYS &nbsp;▸&nbsp; ASTEROIDS &nbsp;▸&nbsp; STATKI &nbsp;▸&nbsp; MEMORY &nbsp;▸&nbsp;
+    WARCABY &nbsp;▸&nbsp; TYPING SPEED &nbsp;▸&nbsp; SOKOBAN &nbsp;▸&nbsp; PONG 2P &nbsp;&nbsp;
+    &nbsp;&nbsp;◈&nbsp; RETRO GAMES PACK v4.0 &nbsp;▸&nbsp; polsoft.ITS™ Group &nbsp;▸&nbsp; © 2026 Sebastian Januchowski &nbsp;&nbsp;
+  </span>
+</div>
+
+<!-- NAWIGACJA -->
+<nav>
+  <div class="nav-logo">◈ <span>RETRO</span>GAMES</div>
+  <div class="nav-links">
+    <a href="#games">GRY</a>
+    <a href="#sterowanie">STEROWANIE</a>
+    <a href="#instalacja">INSTALACJA</a>
+    <a href="#autor">O AUTORZE</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <div class="hero">
+    <div class="hero-badge">polsoft.ITS™ Group &nbsp;▸&nbsp; Python · PyQt6</div>
+
+    <!-- ASCII art joystick -->
+    <div class="hero-art">
+<pre>    ╔═══════════════════════════╗
+    ║  ░░░░░░░░░░░░░░░░░░░░░░  ║
+    ║  ░  ██████╗ ███████╗  ░  ║
+    ║  ░  ██╔══██╗██╔════╝  ░  ║
+    ║  ░  ██████╔╝█████╗    ░  ║
+    ║  ░  ██╔══██╗██╔══╝    ░  ║
+    ║  ░  ██║  ██║███████╗  ░  ║
+    ║  ░  ╚═╝  ╚═╝╚══════╝  ░  ║
+    ║  ░░░░░░░░░░░░░░░░░░░░░░  ║
+    ║  [A][B]      [X][Y][Z]   ║
+    ╚═══════════════════════════╝</pre>
+    </div>
+
+    <h1 class="hero-title">RETRO GAMES PACK</h1>
+    <div class="hero-title-v">v4.0.0</div>
+    <p class="hero-sub">
+      17 klasycznych gier retro &nbsp;·&nbsp; standalone GUI &nbsp;·&nbsp; PyQt6<span class="hero-cursor"></span>
+    </p>
+
+    <div class="cta-row">
+      <a class="btn-pixel btn-green" href="#instalacja">▶ &nbsp;URUCHOM PROGRAM</a>
+      <a class="btn-pixel btn-amber" href="#games">🎮 &nbsp;PRZEGLĄDAJ GRY</a>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ STATYSTYKI ═══════════════════ -->
+  <div class="stats-bar reveal">
+    <div class="stat-item" style="animation-delay:0.1s">
+      <span class="stat-num">17</span>
+      <span class="stat-label">Gier retro</span>
+    </div>
+    <div class="stat-item" style="animation-delay:0.2s">
+      <span class="stat-num">2</span>
+      <span class="stat-label">Języki (EN/PL)</span>
+    </div>
+    <div class="stat-item" style="animation-delay:0.3s">
+      <span class="stat-num">10</span>
+      <span class="stat-label">Miejsc w hi-score</span>
+    </div>
+    <div class="stat-item" style="animation-delay:0.4s">
+      <span class="stat-num">v4.0</span>
+      <span class="stat-label">Wersja</span>
+    </div>
+    <div class="stat-item" style="animation-delay:0.5s">
+      <span class="stat-num">1</span>
+      <span class="stat-label">Plik Python</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════ GIER ═══════════════════ -->
+  <section id="games">
+    <div class="section-header reveal">
+      <div class="section-line"></div>
+      <div class="section-title">🎮 WSZYSTKIE GRY</div>
+      <div class="section-line right"></div>
+    </div>
+
+    <div class="games-grid">
+
+      <div class="game-card reveal" style="--accent:#00ff88; --delay:0s; animation-delay:0.05s">
+        <span class="game-num">01</span>
+        <span class="game-icon">🐍</span>
+        <div class="game-name">SNAKE</div>
+        <div class="game-keys">WASD / Strzałki
+P = pauza  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#00e5ff; --delay:0.2s; animation-delay:0.1s">
+        <span class="game-num">02</span>
+        <span class="game-icon">🧱</span>
+        <div class="game-name">TETRIS</div>
+        <div class="game-keys">Strzałki / WASD
+Spacja = drop  P = pauza</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#ffb300; --delay:0.4s; animation-delay:0.15s">
+        <span class="game-num">03</span>
+        <span class="game-icon">🏓</span>
+        <div class="game-name">PONG</div>
+        <div class="game-keys">W / S lub Strzałki
+P = pauza  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#ff3d5a; --delay:0.6s; animation-delay:0.2s">
+        <span class="game-num">04</span>
+        <span class="game-icon">💣</span>
+        <div class="game-name">SAPER</div>
+        <div class="game-keys">LPM = odkryj  PPM = flaga
+Strzałki + Spacja</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#c364ff; --delay:0.8s; animation-delay:0.25s">
+        <span class="game-num">05</span>
+        <span class="game-icon">🏏</span>
+        <div class="game-name">BREAKOUT</div>
+        <div class="game-keys">A / D lub Strzałki
+Spacja = launch  P = pauza</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#00ff88; --delay:1.0s; animation-delay:0.3s">
+        <span class="game-num">06</span>
+        <span class="game-icon">🔢</span>
+        <div class="game-name">2048</div>
+        <div class="game-keys">Strzałki / WASD
+P = pauza  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#00e5ff; --delay:1.2s; animation-delay:0.35s">
+        <span class="game-num">07</span>
+        <span class="game-icon">👾</span>
+        <div class="game-name">SPACE INVADERS</div>
+        <div class="game-keys">A / D = ruch
+Spacja = strzał  P = pauza</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#ffb300; --delay:1.4s; animation-delay:0.4s">
+        <span class="game-num">08</span>
+        <span class="game-icon">🐸</span>
+        <div class="game-name">FROGGER</div>
+        <div class="game-keys">WASD / Strzałki = skok
+P = pauza  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#ff3d5a; --delay:0.2s; animation-delay:0.45s">
+        <span class="game-num">09</span>
+        <span class="game-icon">🐦</span>
+        <div class="game-name">FLAPPY BIRD</div>
+        <div class="game-keys">Spacja / W = skrzydła
+P = pauza  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#c364ff; --delay:0.4s; animation-delay:0.5s">
+        <span class="game-num">10</span>
+        <span class="game-icon">🔔</span>
+        <div class="game-name">SIMON SAYS</div>
+        <div class="game-keys">Q / W / E / R lub klik
+P = pauza  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#00ff88; --delay:0.6s; animation-delay:0.55s">
+        <span class="game-num">11</span>
+        <span class="game-icon">🚀</span>
+        <div class="game-name">ASTEROIDS</div>
+        <div class="game-keys">A/D = obrót  W = silnik
+Spacja = strzał  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#00e5ff; --delay:0.8s; animation-delay:0.6s">
+        <span class="game-num">12</span>
+        <span class="game-icon">⚓</span>
+        <div class="game-name">STATKI</div>
+        <div class="game-keys">LPM = strzał / postaw
+PPM = obróć  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#ffb300; --delay:1.0s; animation-delay:0.65s">
+        <span class="game-num">13</span>
+        <span class="game-icon">🃏</span>
+        <div class="game-name">MEMORY</div>
+        <div class="game-keys">LPM = odkryj kartę
+R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#ff3d5a; --delay:1.2s; animation-delay:0.7s">
+        <span class="game-num">14</span>
+        <span class="game-icon">♟️</span>
+        <div class="game-name">WARCABY</div>
+        <div class="game-keys">LPM = wybierz / ruch
+Esc = anuluj  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#c364ff; --delay:1.4s; animation-delay:0.75s">
+        <span class="game-num">15</span>
+        <span class="game-icon">⌨️</span>
+        <div class="game-name">TYPING SPEED</div>
+        <div class="game-keys">Pisz słowa + Spacja
+P = pauza  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#00ff88; --delay:0.3s; animation-delay:0.8s">
+        <span class="game-num">16</span>
+        <span class="game-icon">📦</span>
+        <div class="game-name">SOKOBAN</div>
+        <div class="game-keys">WASD / Strzałki = ruch
+P = pauza  R = restart</div>
+      </div>
+
+      <div class="game-card reveal" style="--accent:#ffb300; --delay:0.5s; animation-delay:0.85s">
+        <span class="game-num">17</span>
+        <span class="game-icon">🏓</span>
+        <div class="game-name">PONG 2P</div>
+        <div class="game-keys">P1: W/S  &nbsp; P2: ↑/↓
+P = pauza  R = restart</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════ FUNKCJE ═══════════════════ -->
+  <section>
+    <div class="section-header reveal">
+      <div class="section-line"></div>
+      <div class="section-title">✨ FUNKCJE PROGRAMU</div>
+      <div class="section-line right"></div>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card reveal" style="animation-delay:0.05s">
+        <span class="feat-icon">🌐</span>
+        <div class="feat-title">DWUJĘZYCZNOŚĆ</div>
+        <div class="feat-desc">Pełna obsługa języka polskiego i angielskiego. Przełącz język jednym kliknięciem podczas gry.</div>
+      </div>
+      <div class="feat-card reveal" style="animation-delay:0.1s">
+        <span class="feat-icon">🏆</span>
+        <div class="feat-title">HALL OF FAME</div>
+        <div class="feat-desc">Tabela TOP-10 rekordów dla każdej gry. Wyniki zapisywane automatycznie w ~/.retro_games/highscores.json.</div>
+      </div>
+      <div class="feat-card reveal" style="animation-delay:0.15s">
+        <span class="feat-icon">🔌</span>
+        <div class="feat-title">SYSTEM PLUGINÓW</div>
+        <div class="feat-desc">Slot CARTRIDGE obsługuje zewnętrzne pliki *_plugin.py. Dodawaj własne gry bez modyfikacji kodu.</div>
+      </div>
+      <div class="feat-card reveal" style="animation-delay:0.2s">
+        <span class="feat-icon">🎨</span>
+        <div class="feat-title">RETRO DESIGN</div>
+        <div class="feat-desc">Grafika rysowana przez Qt6 QPainter — żadnych zewnętrznych zasobów. Działa wszędzie.</div>
+      </div>
+      <div class="feat-card reveal" style="animation-delay:0.25s">
+        <span class="feat-icon">🤖</span>
+        <div class="feat-title">AI PRZECIWNIK</div>
+        <div class="feat-desc">Pong, Warcaby, Statki posiadają sterowanego przez AI przeciwnika z poziomami trudności.</div>
+      </div>
+      <div class="feat-card reveal" style="animation-delay:0.3s">
+        <span class="feat-icon">⚡</span>
+        <div class="feat-title">STANDALONE</div>
+        <div class="feat-desc">Jeden plik Python. Instalacja: pip install PyQt6 i gotowe. Brak zależności od baz danych czy sieci.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ STEROWANIE ═══════════════════ -->
+  <section id="sterowanie">
+    <div class="section-header reveal">
+      <div class="section-line"></div>
+      <div class="section-title">🕹️ OGÓLNE STEROWANIE</div>
+      <div class="section-line right"></div>
+    </div>
+    <div class="controls-grid">
+      <div class="ctrl-card reveal">
+        <div class="ctrl-title">⌨️ KLAWIATURA — GRY</div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">P</span>
+          <span class="ctrl-desc">Pauza / Wznów grę</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">R</span>
+          <span class="ctrl-desc">Restart po zakończeniu</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">ESC</span>
+          <span class="ctrl-desc">Powrót / Anuluj</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">WASD</span>
+          <span class="ctrl-desc">Ruch (alternatywa strzałek)</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">SPACE</span>
+          <span class="ctrl-desc">Akcja / Strzał / Drop</span>
+        </div>
+      </div>
+      <div class="ctrl-card reveal" style="animation-delay:0.1s">
+        <div class="ctrl-title">🖱️ MYSZ — GRY PLANSZOWE</div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">LPM</span>
+          <span class="ctrl-desc">Odkryj / Wybierz / Ruch</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">PPM</span>
+          <span class="ctrl-desc">Flaga (Saper) / Obrót (Statki)</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">Klik</span>
+          <span class="ctrl-desc">Simon Says — kolorowe przyciski</span>
+        </div>
+      </div>
+      <div class="ctrl-card reveal" style="animation-delay:0.2s">
+        <div class="ctrl-title">📋 NAWIGACJA W MENU</div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">GRY</span>
+          <span class="ctrl-desc">Wybierz i uruchom grę</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">HI-SCORE</span>
+          <span class="ctrl-desc">Tabela rekordów</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">CARTRIDGE</span>
+          <span class="ctrl-desc">Pluginy z dodatkowymi grami</span>
+        </div>
+        <div class="ctrl-row">
+          <span class="ctrl-key">◈</span>
+          <span class="ctrl-desc">Powrót do menu (w trakcie gry)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ HI-SCORE DEKORACJA ═══════════════════ -->
+  <section>
+    <div class="section-header reveal">
+      <div class="section-line"></div>
+      <div class="section-title">🏆 HALL OF FAME — PRZYKŁAD</div>
+      <div class="section-line right"></div>
+    </div>
+    <div class="hiscore-wrap reveal">
+      <div class="hiscore-header">
+        <span>RANK &nbsp; GRACZ</span>
+        <span>GRA &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; WYNIK</span>
+      </div>
+      <div class="hiscore-row">
+        <span class="hs-rank gold">🥇</span>
+        <span class="hs-name">PLAYER_1</span>
+        <span class="hs-game">Space Invaders</span>
+        <span class="hs-score">99 840</span>
+      </div>
+      <div class="hiscore-row">
+        <span class="hs-rank silver">🥈</span>
+        <span class="hs-name">RETRO_PRO</span>
+        <span class="hs-game">Tetris</span>
+        <span class="hs-score">87 200</span>
+      </div>
+      <div class="hiscore-row">
+        <span class="hs-rank bronze">🥉</span>
+        <span class="hs-name">SNAKE_GOD</span>
+        <span class="hs-game">Snake</span>
+        <span class="hs-score">73 500</span>
+      </div>
+      <div class="hiscore-row">
+        <span class="hs-rank rest">&nbsp;4</span>
+        <span class="hs-name">POLSOFT</span>
+        <span class="hs-game">2048</span>
+        <span class="hs-score">61 180</span>
+      </div>
+      <div class="hiscore-row">
+        <span class="hs-rank rest">&nbsp;5</span>
+        <span class="hs-name">ARCADE_KID</span>
+        <span class="hs-game">Breakout</span>
+        <span class="hs-score">54 900</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ INSTALACJA ═══════════════════ -->
+  <section id="instalacja">
+    <div class="section-header reveal">
+      <div class="section-line"></div>
+      <div class="section-title">⚙️ WYMAGANIA I INSTALACJA</div>
+      <div class="section-line right"></div>
+    </div>
+
+    <div class="req-box reveal">
+      <div>
+        <div class="req-col-title">WYMAGANIA SYSTEMOWE</div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">Python 3.9 lub nowszy</div>
+        </div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">PyQt6 — instalacja przez pip</div>
+        </div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">Windows / macOS / Linux</div>
+        </div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">~50 MB RAM, dowolna karta graficzna</div>
+        </div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">Rozdzielczość min. 900 × 620 px</div>
+        </div>
+      </div>
+      <div>
+        <div class="req-col-title">STRUKTURA PLUGINÓW</div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">Umieść plik <em style="color:var(--crt-cyan)">*_plugin.py</em> w katalogu aplikacji</div>
+        </div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">lub w folderze <em style="color:var(--crt-cyan)">~/.retro_games/plugins/</em></div>
+        </div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">Rekordy zapisywane w <em style="color:var(--crt-cyan)">~/.retro_games/highscores.json</em></div>
+        </div>
+        <div class="req-item">
+          <div class="req-dot"></div>
+          <div class="req-text">Brak konfiguracji — działa od razu po starcie</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="install-box reveal">
+      <div class="install-label">TERMINAL / CMD</div>
+      <span class="install-line">
+        <span class="prompt">$ </span>
+        <span class="cmd">pip install </span>
+        <span class="arg">PyQt6</span>
+        <span class="comment">          # Instalacja biblioteki</span>
+      </span>
+      <span class="install-line">
+        <span class="prompt">$ </span>
+        <span class="cmd">python </span>
+        <span class="arg">retro_games_standalone.py</span>
+        <span class="comment">  # Uruchomienie programu</span>
+      </span>
+      <span class="install-line" style="margin-top:8px; color: var(--text-dim);">
+        <span class="comment"># Okno uruchomi się z rozmiarem 1100×720, min. 900×620</span>
+      </span>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ O AUTORZE ═══════════════════ -->
+  <section id="autor">
+    <div class="section-header reveal">
+      <div class="section-line"></div>
+      <div class="section-title">👤 O AUTORZE</div>
+      <div class="section-line right"></div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-avatar reveal">
+<pre>  ╔══════════════╗
+  ║  ┌────────┐  ║
+  ║  │ ◉    ◉ │  ║
+  ║  │   ──   │  ║
+  ║  │ ╰────╯ │  ║
+  ║  └────────┘  ║
+  ║              ║
+  ║  DEVELOPER   ║
+  ║  Sebastian   ║
+  ║  Januchowski ║
+  ╚══════════════╝</pre>
+      </div>
+
+      <div class="about-info reveal" style="animation-delay:0.1s">
+        <div class="about-row">
+          <span class="about-key">Programista</span>
+          <span class="about-val">Sebastian Januchowski</span>
+        </div>
+        <div class="about-row">
+          <span class="about-key">Firma</span>
+          <span class="about-val">polsoft.ITS™ Group</span>
+        </div>
+        <div class="about-row">
+          <span class="about-key">E-mail</span>
+          <span class="about-val"><a href="mailto:polsoft.its@fastservice.com">polsoft.its@fastservice.com</a></span>
+        </div>
+        <div class="about-row">
+          <span class="about-key">GitHub</span>
+          <span class="about-val"><a href="https://github.com/seb07uk" target="_blank">github.com/seb07uk</a></span>
+        </div>
+        <div class="about-row">
+          <span class="about-key">Wersja</span>
+          <span class="about-val">4.0.0</span>
+        </div>
+        <div class="about-row">
+          <span class="about-key">Liczba gier</span>
+          <span class="about-val">17 gier retro</span>
+        </div>
+        <div class="about-row">
+          <span class="about-key">Technologia</span>
+          <span class="about-val">Python 3 + PyQt6</span>
+        </div>
+        <div class="about-row">
+          <span class="about-key">Licencja</span>
+          <span class="about-val">© 2026 — All rights reserved</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer>
+  <div class="footer-logo">◈ RETRO GAMES PACK</div>
+  <div class="footer-copy">© 2026 Sebastian Januchowski &amp; polsoft.ITS™ Group · All rights reserved.</div>
+  <div class="footer-tagline">INSERT COIN TO PLAY ▸</div>
+</footer>
+
+<script>
+  // REVEAL ON SCROLL
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => obs.observe(r));
+
+  // GAME CARD HOVER SOUND EFFECT (CSS klasa animacji)
+  document.querySelectorAll('.game-card').forEach((card, i) => {
+    card.addEventListener('mouseenter', () => {
+      card.style.setProperty('--delay', (Math.random() * 0.5) + 's');
+    });
+  });
+
+  // STAT COUNTER ANIMATION
+  function animateCount(el, target) {
+    const isNum = /^\d+$/.test(target);
+    if (!isNum) return;
+    let cur = 0;
+    const step = Math.ceil(target / 30);
+    const iv = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = cur;
+      if (cur >= target) clearInterval(iv);
+    }, 40);
+  }
+
+  const statObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const nums = e.target.querySelectorAll('.stat-num');
+        nums.forEach(n => {
+          const val = parseInt(n.textContent);
+          if (!isNaN(val)) animateCount(n, val);
+        });
+        statObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.stats-bar').forEach(el => statObs.observe(el));
+
+  // POWER ON EFFECT
+  setTimeout(() => {
+    document.getElementById('powerOn').style.display = 'none';
+  }, 1300);
+</script>
+</body>
+</html>
